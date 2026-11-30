@@ -147,7 +147,6 @@ void JsCallbackManager::Release()
 
 void JsCallbackManager::ImmediateRun(bool needPop)
 {
-    inCalling = true;
     std::tuple<std::shared_ptr<CallbackContext>, CALLBACK_FUNC, RELEASE_FUNC> current;
     std::shared_ptr<CallbackContext> context;
     {
