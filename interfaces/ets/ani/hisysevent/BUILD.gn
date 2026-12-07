@@ -51,7 +51,7 @@ ohos_shared_library("hisysevent_ani") {
 
 generate_static_abc("hisysevent") {
   base_url = "./ets"
-  files = [ "./ets/@ohos.hiSysEvent.ets" ]
+  files = [ "./ets/@ohos.hiSysEvent.ats" ]
   is_boot_abc = "True"
   device_dst_file = "/system/framework/hisysevent.abc"
 }
