@@ -104,7 +104,7 @@ int HiSysEventWriteWrapper(const char* func, unsigned long long line, const char
     }
     HiSysEventParam params[paramCnt];
     ConvertParamWrapper(paramWrappers, params, paramCnt);
-    return HiSysEvent_Write(func, line, domain, name, HiSysEventEventType(type), params, paramCnt);c
+    return HiSysEvent_Write(func, line, domain, name, HiSysEventEventType(type), params, paramCnt);
 }
 
 int HiSysEventAddWatcherWrapper(HiSysEventRustWatcherC* watcher, const HiSysEventWatchRule rules[],
