@@ -30,9 +30,11 @@ static void ConvertParamWrapper(const HiSysEventParamWrapper src[], HiSysEventPa
     }
     for (size_t i = 0; i < size; i++) {
         HiSysEventParamWrapper wrapper = src[i];
-        for (size_t j = 0; j < MAX_LENGTH_OF_PARAM_NAME && wrapper.paramName[j] != '\0'; j++) {
+        size_t j = 0;
+        for (; j < (MAX_LENGTH_OF_PARAM_NAME - 1) && wrapper.paramName[j] != '\0'; j++) {
             dest[i].name[j] = wrapper.paramName[j];
         }
+        dest[i].name[j] = '\0';
         dest[i].t = HiSysEventParamType(wrapper.paramType);
         dest[i].v = wrapper.paramValue;
         dest[i].arraySize = wrapper.arraySize;
@@ -96,15 +98,13 @@ static inline void ConvertQueryRuleWrapper(const HiSysEventQueryRuleWrapper src[
 int HiSysEventWriteWrapper(const char* func, unsigned long long line, const char* domain, const char* name,
     int type, const HiSysEventParamWrapper paramWrappers[], unsigned int size)
 {
-    HiSysEventParam params[size];
-    ConvertParamWrapper(paramWrappers, params, size);
-    int ret = HiSysEvent_Write(func, line, domain, name, HiSysEventEventType(type), params, size);
-    for (const auto& param : params) {
-        if ((param.t == HISYSEVENT_STRING) && (param.v.s != nullptr)) {
-            delete param.v.s;
-        }
+    unsigned int paramCnt = size;
+    if (paramCnt > OHOS::HiviewDFX::MAX_PARAM_NUMBER) {
+        paramCnt = OHOS::HiviewDFX::MAX_PARAM_NUMBER + 1;
     }
-    return ret;
+    HiSysEventParam params[paramCnt];
+    ConvertParamWrapper(paramWrappers, params, paramCnt);
+    return HiSysEvent_Write(func, line, domain, name, HiSysEventEventType(type), params, paramCnt);
 }
 
 int HiSysEventAddWatcherWrapper(HiSysEventRustWatcherC* watcher, const HiSysEventWatchRule rules[],
