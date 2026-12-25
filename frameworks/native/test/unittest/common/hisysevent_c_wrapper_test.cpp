@@ -320,5 +320,52 @@ HWTEST_F(HiSysEventCWrapperUnitTest, HiSysEventCWrapperUnitTest008, testing::ext
     watchRet = HiSysEventRemoveWatcherWrapper(watcher);
     ASSERT_EQ(watchRet, ERR_LISTENER_NOT_EXIST);
 }
+
+/**
+ * @tc.name: HiSysEventCWrapperUnitTest009
+ * @tc.desc: Test ConvertParamWrapper with param name of max length (MAX_LENGTH_OF_PARAM_NAME - 1)
+ *           to cover the loop exit due to bound in ConvertParamWrapper.
+ * @tc.type: FUNC
+ * @tc.require: issueI8YWH1
+ */
+HWTEST_F(HiSysEventCWrapperUnitTest, HiSysEventCWrapperUnitTest009, testing::ext::TestSize.Level3)
+{
+    HiSysEventParamWrapper wrapper = {};
+    std::string longName(MAX_LENGTH_OF_PARAM_NAME - 1, 'A');
+    auto ret = memcpy_s(wrapper.paramName, MAX_LENGTH_OF_PARAM_NAME, longName.c_str(),
+        longName.length() + 1);
+    ASSERT_EQ(ret, EOK);
+    wrapper.paramType = HISYSEVENT_UINT64;
+    wrapper.paramValue.ui64 = 100;
+    wrapper.arraySize = 0;
+    const HiSysEventParamWrapper wroteEvents[1] = {wrapper};
+    auto writeRet = HiSysEventWriteWrapper("TestFuncName", 1000, "KERNEL_VENDOR", "POWER_KEY", 1,
+        wroteEvents, 1);
+    ASSERT_EQ(writeRet, SUCCESS);
+}
+
+/**
+ * @tc.name: HiSysEventCWrapperUnitTest010
+ * @tc.desc: Test HiSysEventWriteWrapper with param count exceeding MAX_PARAM_NUMBER
+ *           to cover the true branch of size > MAX_PARAM_NUMBER check.
+ * @tc.type: FUNC
+ * @tc.require: issueI8YWH1
+ */
+HWTEST_F(HiSysEventCWrapperUnitTest, HiSysEventCWrapperUnitTest010, testing::ext::TestSize.Level3)
+{
+    constexpr unsigned int overMaxParamCount = MAX_PARAM_NUMBER + 1;
+    HiSysEventParamWrapper wroteEvents[overMaxParamCount];
+    for (unsigned int i = 0; i < overMaxParamCount; ++i) {
+        HiSysEventParamWrapper wrapper = {};
+        wrapper.paramName[0] = 'K';
+        wrapper.paramType = HISYSEVENT_UINT64;
+        wrapper.paramValue.ui64 = 100;
+        wrapper.arraySize = 0;
+        wroteEvents[i] = wrapper;
+    }
+    auto ret = HiSysEventWriteWrapper("TestFuncName", 1000, "KERNEL_VENDOR", "POWER_KEY", 1,
+        wroteEvents, overMaxParamCount);
+    ASSERT_NE(ret, SUCCESS);
+}
 } // HiviewDFX
 } // OHOS
