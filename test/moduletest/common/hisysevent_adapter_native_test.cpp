@@ -120,6 +120,28 @@ HWTEST_F(HiSysEventAdapterNativeTest, TestAshMemory, TestSize.Level1)
 }
 
 /**
+ * @tc.name: TestAshMemoryWithInvalidSize
+ * @tc.desc: Test ReadBulkData with a zero size in allSize to cover the invalid string item size branch
+ * @tc.type: FUNC
+ * @tc.require: issueI62BDW
+ */
+HWTEST_F(HiSysEventAdapterNativeTest, TestAshMemoryWithInvalidSize, TestSize.Level1)
+{
+    MessageParcel data;
+    std::vector<uint32_t> allSize = {0}; // 0 is an invalid string item size
+    ASSERT_TRUE(data.WriteUInt32Vector(allSize));
+    auto ashmem = Ashmem::CreateAshmem(ASH_MEM_NAME, ASH_MEM_SIZE);
+    ASSERT_NE(ashmem, nullptr);
+    ASSERT_TRUE(ashmem->MapReadAndWriteAshmem());
+    ASSERT_TRUE(data.WriteAshmem(ashmem));
+    std::vector<std::u16string> dest;
+    auto ret = AshMemUtils::ReadBulkData(data, dest);
+    ASSERT_FALSE(ret);
+    ASSERT_TRUE(dest.empty());
+    AshMemUtils::CloseAshmem(ashmem);
+}
+
+/**
  * @tc.name: TestHiSysEventDelegateApisWithInvalidInstance
  * @tc.desc: Call Add/Removelistener with a HiSysEventDelegate instance directly
  * @tc.type: FUNC
